@@ -3,6 +3,10 @@
 <section class="sidekiq-scheduler">
   <header>
     <h2><%= t('recurring_jobs') %></h2>
+    <form action="<%= root_path %>recurring-jobs/new" method="POST" class="filter" style="display:inline;">
+      <%= csrf_tag %>
+      <button type="submit" class="btn btn-xs btn-primary"><%= t('new_rule') %></button>
+    </form>
     <form action="<%= root_path %>recurring-jobs/toggle-all" method="POST" class="filter">
       <%= csrf_tag %>
       <div class="btn-group pull-right flip">
@@ -44,6 +48,14 @@
             <form class="inline" action="<%= root_path %>recurring-jobs/<%= ERB::Util.url_encode(job.name) %>/toggle" method="POST">
               <%= csrf_tag %>
               <input type="submit" class="btn btn-xs <%= job.enabled? ? "btn-inverse" : "btn-warn"%>" value="<%= job.enabled? ? t('disable') : t('enable') %>" />
+            </form>
+            <form class="inline" action="<%= root_path %>recurring-jobs/<%= ERB::Util.url_encode(job.name) %>/edit" method="POST">
+              <%= csrf_tag %>
+              <input type="submit" class="btn btn-xs btn-primary" value="<%= t('edit') %>" />
+            </form>
+            <form class="inline" action="<%= root_path %>recurring-jobs/<%= ERB::Util.url_encode(job.name) %>/destroy" method="POST">
+              <%= csrf_tag %>
+              <input type="submit" class="btn btn-xs btn-danger" value="<%= t('delete') %>" onclick="return confirm('<%= t('delete_confirm') %>');" />
             </form>
           </div>
           <div class="column-3">

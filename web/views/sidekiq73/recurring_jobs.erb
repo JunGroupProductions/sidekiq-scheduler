@@ -5,7 +5,11 @@
     <h3><%= t('recurring_jobs') %></h3>
   </div>
   <div class="col-sm-6 toggle-all-buttons">
-    <form action="<%= root_path %>recurring-jobs/toggle-all" method="post">
+    <form action="<%= root_path %>recurring-jobs/new" method="post" style="display:inline;">
+      <%= csrf_tag %>
+      <button type="submit" class="btn btn-primary btn-xs"><%= t('new_rule') %></button>
+    </form>
+    <form action="<%= root_path %>recurring-jobs/toggle-all" method="post" style="display:inline;">
       <%= csrf_tag %>
       <button type="submit" class="btn btn-warn btn-xs" name="action" value="enable"><%= t('enable_all') %></button>
       <button type="submit" class="btn btn-warn btn-xs" name="action" value="disable"><%= t('disable_all') %></button>
@@ -44,6 +48,14 @@
             <form action="<%= root_path %>recurring-jobs/<%= ERB::Util.url_encode(job.name) %>/toggle" method="post">
               <%= csrf_tag %>
               <input type="submit" class="btn <%= job.enabled? ? "btn-primary" : "btn-warn"%> btn-xs" value="<%= job.enabled? ? t('disable') : t('enable') %>" />
+            </form>
+            <form action="<%= root_path %>recurring-jobs/<%= ERB::Util.url_encode(job.name) %>/edit" method="post">
+              <%= csrf_tag %>
+              <input type="submit" class="btn btn-primary btn-xs" value="<%= t('edit') %>" />
+            </form>
+            <form action="<%= root_path %>recurring-jobs/<%= ERB::Util.url_encode(job.name) %>/destroy" method="post">
+              <%= csrf_tag %>
+              <input type="submit" class="btn btn-danger btn-xs" value="<%= t('delete') %>" onclick="return confirm('<%= t('delete_confirm') %>');" />
             </form>
           </div>
           <div class="col-md-4">

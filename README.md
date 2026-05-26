@@ -482,6 +482,32 @@ run Sidekiq::Web
 
 ![Sidekiq Web Integration Dark Mode](https://github.com/sidekiq-scheduler/sidekiq-scheduler/raw/master/images/recurring-jobs-ui-tab-dark.png)
 
+### Recurring Jobs CRUD (Jun Group fork)
+
+This fork adds Redis-backed CRUD actions to the Recurring Jobs page so you can create, edit, and delete recurring rules directly from the Sidekiq web UI. The endpoints persist exclusively to Redis through `Sidekiq.set_schedule` / `Sidekiq.remove_schedule`; this fork is intentionally **storage-agnostic** -- Redis is the source of truth for the schedule, and the host application owns any bootstrap from YAML, config files, or other sources.
+
+Endpoints (all `POST`, mounted under your existing Sidekiq web root):
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| `POST` | `/recurring-jobs/new` | Render the empty form |
+| `POST` | `/recurring-jobs/create` | Validate and persist a new rule |
+| `POST` | `/recurring-jobs/:name/edit` | Render the form pre-populated from Redis |
+| `POST` | `/recurring-jobs/:name/update` | Validate and overwrite the rule (upsert if absent) |
+| `POST` | `/recurring-jobs/:name/destroy` | Remove the rule |
+
+The form has two inputs: a `name` field (required, must match `\A[A-Za-z0-9_\-:.]+\z`) and a `config` JSON textarea. On Edit the name is read-only and the URL is authoritative; any `name` field submitted in the form body is ignored. The config must be a JSON object that includes:
+
+- a non-empty `"class"` string,
+- exactly one of `"cron"`, `"every"`, `"interval"`, `"at"`, or `"in"`,
+- optionally `"enabled"` as `true`, `false`, `"true"`, or `"false"`.
+
+Validation is **structural only**. Cron expressions and duration strings are not pre-validated -- they will be exercised by rufus-scheduler at runtime, the same as for rules loaded from YAML. Invalid input returns HTTP 422 and re-renders the form with an error list; nothing is written to Redis.
+
+On create and update, the endpoint also writes the rule's enabled flag to the `schedules_state` hash via `SidekiqScheduler::RedisManager.set_job_state` so the toggle column on the list reflects the new value immediately. When `enabled` is omitted, it defaults to `true`.
+
+**Host applications consuming this fork should run with `:dynamic: true`** (see [Dynamic schedule](#dynamic-schedule) above) so that the worker process picks up create/edit/delete actions within the `dynamic_every` interval (default 5s). This fork does not add an authentication or authorization layer to the new endpoints -- if your Sidekiq web mount is protected, the new actions inherit that protection; if not, mount it accordingly.
+
 ## ActiveJob integration
 
 When using sidekiq-scheduler with ActiveJob your jobs can just extend `ApplicationJob` as usual, without the `require` and `include` boilerplate. Under the hood Rails will load up the scheduler and include the worker module for you.

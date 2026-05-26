@@ -14,3 +14,12 @@ en:
   enable: Enable
   disable_all: Disable all
   enable_all: Enable all
+  new_rule: "+ New rule"
+  new_recurring_job: New Recurring Job
+  edit_recurring_job: Edit Recurring Job
+  edit: Edit
+  delete: Delete
+  delete_confirm: Delete this recurring job?
+  save: Save
+  cancel: Cancel
+  config_json: "Config (JSON)"

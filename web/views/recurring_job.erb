@@ -1,0 +1,55 @@
+<% style_tag "recurring_jobs/stylesheets-scheduler/recurring_jobs.css" %>
+
+<section class="sidekiq-scheduler">
+  <header>
+    <h2><%= h(@title) %></h2>
+  </header>
+
+  <% if @errors && !@errors.empty? %>
+    <div class="alert alert-danger" role="alert">
+      <ul style="margin: 0; padding-left: 1.25em;">
+        <% @errors.each do |error| %>
+          <li><%= h(error) %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <form action="<%= h(@form_action) %>" method="POST" class="recurring-job-form">
+    <%= csrf_tag %>
+
+    <div class="row">
+      <div class="column-1">
+        <label for="recurring-job-name"><strong><%= h(t('name')) %></strong></label>
+        <input
+          type="text"
+          id="recurring-job-name"
+          name="name"
+          value="<%= h(@name) %>"
+          <% if @existing_rule %>readonly<% else %>required pattern="[A-Za-z0-9_\-:.]+"<% end %>
+          style="width: 100%; font-family: monospace;<%= ' background-color: #eee;' if @existing_rule %>"
+        />
+      </div>
+    </div>
+
+    <div class="row" style="margin-top: 1em;">
+      <div class="column-1">
+        <label for="recurring-job-config"><strong><%= h(t('config_json')) %></strong></label>
+        <textarea
+          id="recurring-job-config"
+          name="config"
+          rows="20"
+          style="width: 100%; font-family: monospace; font-size: 0.9em;"
+          required
+        ><%= h(@config.is_a?(Hash) ? JSON.pretty_generate(@config) : @config.to_s) %></textarea>
+      </div>
+    </div>
+
+    <div class="row" style="margin-top: 1em;">
+      <div class="column-1">
+        <button type="submit" class="btn btn-primary"><%= h(t('save')) %></button>
+        <a href="<%= root_path %>recurring-jobs" class="btn btn-inverse"><%= h(t('cancel')) %></a>
+      </div>
+    </div>
+  </form>
+</section>
